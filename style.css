@@ -81,3 +81,11 @@ html[lang=en] .tcard h1 b{font-size:clamp(28px,min(9vh,8.5vw),72px)}
 .agRow .xSq{flex:none;box-sizing:border-box;width:52px;min-width:0;min-height:0;padding:0;display:grid;place-items:center;border:0;border-radius:0;background:#000;color:#fff;box-shadow:4px 4px 0 var(--ember);text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .agRow .xSq svg{width:44%;height:44%;fill:currentColor;stroke:none}
 .dbtns .agRow{width:auto}
+/* 縦持ちの結果（手帳）: 広告の場所をあけるため、道のりの絵と行間を詰める */
+@media (max-aspect-ratio:1/1){
+  #dmap{max-height:9vh}
+  #dRows{font-size:15px;gap:0 18px}
+  #dRows .big{font-size:1.3em}
+  .page{gap:4px;padding-top:10px;padding-bottom:8px}
+  #stamp{bottom:clamp(120px,22vh,170px);width:84px;height:84px;font-size:15px}
+}
