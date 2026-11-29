@@ -19,8 +19,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Yusei+Magic&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=4">
-<link rel="modulepreload" href="js/game.js?v=4">
+<link rel="stylesheet" href="style.css?v=5">
+<link rel="modulepreload" href="js/game.js?v=5">
 <link rel="modulepreload" href="shared/sim.js?v=4">
 </head>
 <body>
@@ -56,7 +56,7 @@
       <canvas id="dmap" width="760" height="200"></canvas>
       <div id="dRows"></div>
       <div id="stamp" class="hidden"></div>
-      <div class="dbtns"><button id="btnA" class="main"></button><button id="btnAgain" class="sub"></button><a id="btnPost" class="sub hidden" target="_blank" rel="noopener"></a></div>
+      <div class="dbtns"><div class="agRow"><button id="btnA" class="main"></button><a id="btnPost" class="xSq" target="_blank" rel="noopener" aria-label="Xでポスト"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a></div><button id="btnAgain" class="sub"></button></div>
     </div>
   </section>
   <section id="pauseBox" class="sheet hidden"><div class="page small"><p id="pTxt"></p><button id="btnResume" class="main"></button></div></section>
@@ -86,7 +86,8 @@ window.addEventListener('unhandledrejection',function(e){errs.push(String(e.reas
 setTimeout(function(){if(window.__jsUp)return;var d=document.createElement('div');d.id='bootErr';d.textContent='起動できませんでした / failed to start\n'+errs.join('\n')+'\n'+navigator.userAgent;document.body.appendChild(d)},15000)})();
 </script>
 <script src="sfx.js?v=1"></script>
-<script type="module" src="js/game.js?v=4"></script>
+<script type="module" src="js/game.js?v=5"></script>
 <script src="support.js?v=2" data-ja="缶コーヒー" data-en="a coffee"></script>
+<script>(function(){var g=document.querySelector('.agRow');if(!g)return;var a=g.firstElementChild,x=g.lastElementChild;function f(){var h=a.offsetHeight;if(h>8)x.style.width=h+'px'}if(window.ResizeObserver)new ResizeObserver(f).observe(a);f()})()</script>
 </body>
 </html>

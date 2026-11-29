@@ -336,7 +336,7 @@ function showDiary(won) {
     const rank = r.stats.hits === 0 && r.stats.deaths === 0 ? 's' : r.stats.hits <= 2 && r.stats.deaths === 0 ? 'a' : r.stats.deaths === 0 ? 'b' : 'c'
     st.textContent = t.stamp[rank]; st.classList.remove('hidden', 'pop'); void st.offsetWidth; st.classList.add('pop')
     $('btnA').textContent = t.again; $('btnAgain').textContent = t.fromStart; $('btnAgain').classList.add('hidden')
-    const post = $('btnPost'); post.classList.remove('hidden'); post.textContent = t.post
+    const post = $('btnPost'); post.classList.remove('hidden'); post.setAttribute('aria-label', t.post)
     post.href = 'https://x.com/intent/post?text=' + encodeURIComponent(fmt(t.postText, { h: r.stats.hits, t: ts })) + '&url=' + encodeURIComponent('https://tom3games.com/play/futon-vs-smoke/')
     bestSave = 0; try { localStorage.setItem('fvs_save', '0') } catch (e) {}
     setBed('quiet')
