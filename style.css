@@ -89,3 +89,4 @@ html[lang=en] .tcard h1 b{font-size:clamp(28px,min(9vh,8.5vw),72px)}
   .page{gap:4px;padding-top:10px;padding-bottom:8px}
   #stamp{bottom:clamp(120px,22vh,170px);width:84px;height:84px;font-size:15px}
 }
+body:has(#diary:not(.hidden)) .acts,body:has(#diary:not(.hidden)) #rotHint{visibility:hidden}
