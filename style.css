@@ -91,3 +91,6 @@ html[lang=en] .tcard h1 b{font-size:clamp(28px,min(9vh,8.5vw),72px)}
   #stamp{bottom:clamp(120px,22vh,170px);width:84px;height:84px;font-size:15px}
 }
 body:has(#diary:not(.hidden)) .acts,body:has(#diary:not(.hidden)) #rotHint{visibility:hidden}
+
+/* 縦持ちの背の低い画面: スタート画面の広告（横丁が足す）の場所のため、あらすじと操作の説明を畳む */
+@media (max-height:720px) and (max-aspect-ratio:1/1){#story,#keys{display:none}#tmStartAd{margin-top:26px!important;margin-bottom:12px!important}}
