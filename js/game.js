@@ -13,8 +13,21 @@ const lerp = (a, b, k) => a + (b - a) * k
 const ease = k => k * k * (3 - 2 * k)
 
 // ------------------------------------------------------------ 言葉
+// 言語: ?lang=ko などで固定して開ける。無ければ保存値、無ければ端末の言語（2026-12-02 韓国語版）。韓国語の文は ko.js（日本語を鍵にした辞書）から作る
+if (window.FVKO_FROM && !TEXT.ko) { TEXT.ko = window.FVKO_FROM(TEXT.ja, TEXT.en); TEXT.ko.lang = '한국어' }
+const LANGS = TEXT.ko ? ['ja', 'en', 'ko'] : ['ja', 'en'], LANG_LABEL = { ja: 'JA', en: 'EN', ko: '한국' }
 let lang = 'ja'
-try { lang = localStorage.getItem('fvs_lang') || ((navigator.language || 'ja').startsWith('ja') ? 'ja' : 'en') } catch (e) {}
+try { const q = (new URLSearchParams(location.search).get('lang') || '').slice(0, 2), v = localStorage.getItem('fvs_lang'), n = (navigator.language || 'ja').toLowerCase(); lang = LANGS.includes(q) ? q : LANGS.includes(v) ? v : n.startsWith('ja') ? 'ja' : n.startsWith('ko') && TEXT.ko ? 'ko' : 'en' } catch (e) {}
+// 言語: ボタンで3つの一覧を開いて選ぶ。外を押すと閉じ、その1回は下に通さない（2026-12-02）
+const LANG_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;margin-right:4px;fill:none;stroke:currentColor;stroke-width:2;flex:none;vertical-align:middle"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>'
+function langMenu(open) { const m = document.getElementById('langMenu'), b = document.getElementById('btnLang'); m.hidden = !open; b.setAttribute('aria-expanded', String(open)); if (!open) return; const r = b.getBoundingClientRect(), mh = m.offsetHeight, mw = m.offsetWidth; let top = r.bottom + 6; if (top + mh > innerHeight - 4) top = Math.max(4, r.top - mh - 6); m.style.top = Math.round(top) + 'px'; if (r.right - mw < 4) { m.style.left = Math.round(Math.max(4, r.left)) + 'px'; m.style.right = 'auto' } else { m.style.right = Math.max(4, Math.round(innerWidth - r.right)) + 'px'; m.style.left = 'auto' } }
+function langButton() { document.getElementById('btnLang').innerHTML = LANG_ICON + LANG_LABEL[lang]; document.querySelectorAll('#langMenu [data-l]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.l === lang))) }
+function bindLangMenu(pick) {
+  document.getElementById('btnLang').addEventListener('click', e => { e.stopPropagation(); langMenu(document.getElementById('langMenu').hidden) })
+  document.querySelectorAll('#langMenu [data-l]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); langMenu(false); pick(b.dataset.l) }))
+  const shut = e => { const m = document.getElementById('langMenu'); if (m.hidden || e.target.closest('#langMenu,#bLang')) return; if (e.type === 'click') langMenu(false); e.preventDefault(); e.stopPropagation() }
+  for (const ev of ['pointerdown', 'mousedown', 'touchstart', 'click']) document.addEventListener(ev, shut, { capture: true, passive: false })
+}
 const T = () => TEXT[lang]
 const fmt = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k])
 
@@ -273,14 +286,14 @@ function showTitle() {
   $('btnStart').textContent = t.start
   $('btnCont').textContent = fmt(t.cont, { n: t.saveNames[bestSave] || '' }); $('btnCont').classList.toggle('hidden', !bestSave)
   $('keys').textContent = isTouch && !matchMedia('(pointer:fine)').matches ? t.keysTouch : t.keysPC
-  $('btnLang').textContent = t.lang; $('credit').textContent = t.credit
+  langButton(); if (lang === 'ko' && document.fonts && document.fonts.load) ['700 20px "Gaegu"', '400 20px "Black Han Sans"'].forEach(f => document.fonts.load(f, '가').catch(() => {})); $('credit').textContent = t.credit
   hideSheets(); $('title').classList.remove('hidden')
   r = newRun(3); cam = 0
   layout()
 }
 $('btnStart').onclick = () => { sfx('click'); start(0) }
 $('btnCont').onclick = () => { sfx('click'); start(bestSave) }
-$('btnLang').onclick = () => { lang = lang === 'ja' ? 'en' : 'ja'; try { localStorage.setItem('fvs_lang', lang) } catch (e) {} document.documentElement.lang = lang; showTitle() }
+bindLangMenu(l => { lang = l; try { localStorage.setItem('fvs_lang', lang) } catch (e) {} document.documentElement.lang = lang; showTitle() })
 document.documentElement.lang = lang
 addEventListener('pointerdown', () => Snd.init(), { capture: true })
 
@@ -374,7 +387,7 @@ function drawMap(won) {
   STAGE.saves.forEach((s, i) => {
     const x = X(s.x), im = r.saved[i] ? IMG.p_futon2 : IMG.p_futon
     if (im) { const k = 34 / im.width; g.globalAlpha = r.saved[i] ? 1 : 0.4; g.drawImage(im, x - 17, y - 8 - im.height * k, 34, im.height * k); g.globalAlpha = 1 }
-    g.fillStyle = '#4b4a55'; g.font = '16px "Yusei Magic",sans-serif'; g.textAlign = 'center'; g.fillText(T().saveNames[i], x, y + 30)
+    g.fillStyle = '#4b4a55'; g.font = '16px "Yusei Magic","Gaegu",sans-serif'; g.textAlign = 'center'; g.fillText(T().saveNames[i], x, y + 30)
   })
   // 魔人
   const bx = R + 95
@@ -385,12 +398,12 @@ function drawMap(won) {
     g.fillStyle = '#d8d0bd'; g.fillRect(bx - 70, 132, 140, 16)
     if (f != null) { g.fillStyle = '#5a5f78'; g.fillRect(bx - 70, 132, 140 * f, 16) }
     g.strokeStyle = '#2a2a35'; g.lineWidth = 2; g.strokeRect(bx - 70, 132, 140, 16)
-    if (f == null) { g.fillStyle = '#4b4a55'; g.font = '15px "Yusei Magic",sans-serif'; g.textAlign = 'center'; g.fillText('?', bx, 146) }
+    if (f == null) { g.fillStyle = '#4b4a55'; g.font = '15px "Yusei Magic","Gaegu",sans-serif'; g.textAlign = 'center'; g.fillText('?', bx, 146) }
     // 倒れた所
     const x = X(r.deathAt.x)
     g.strokeStyle = '#c0392b'; g.lineWidth = 5
     g.beginPath(); g.moveTo(x - 11, y - 11); g.lineTo(x + 11, y + 11); g.moveTo(x + 11, y - 11); g.lineTo(x - 11, y + 11); g.stroke()
-    g.fillStyle = '#c0392b'; g.font = '17px "Yusei Magic",sans-serif'; g.textAlign = 'center'; g.fillText(T().deadWhere, clamp(x, 50, R - 40), y - 22)
+    g.fillStyle = '#c0392b'; g.font = '17px "Yusei Magic","Gaegu",sans-serif'; g.textAlign = 'center'; g.fillText(T().deadWhere, clamp(x, 50, R - 40), y - 22)
   } else {
     g.strokeStyle = '#c0392b'; g.lineWidth = 4; g.beginPath(); g.arc(X(STAGE.end), y, 14, 0, 7); g.stroke()
   }
@@ -504,14 +517,14 @@ function drawProps(cx, t) {
     if (n.x < cx - 120 || n.x > cx + W + 120) continue
     const [a, b] = nt[n.k], x = n.x - cx, y = 290
     ctx.save(); ctx.translate(x, y); ctx.rotate(((n.x * 7) % 9 - 4) * 0.012)
-    ctx.font = '20px "Yusei Magic",sans-serif'; let nw = ctx.measureText(a).width
-    ctx.font = '15px "Yusei Magic",sans-serif'; for (const l of b.split('\n')) nw = Math.max(nw, ctx.measureText(l).width)
+    ctx.font = '20px "Yusei Magic","Gaegu",sans-serif'; let nw = ctx.measureText(a).width
+    ctx.font = '15px "Yusei Magic","Gaegu",sans-serif'; for (const l of b.split('\n')) nw = Math.max(nw, ctx.measureText(l).width)
     nw = Math.max(152, nw + 26); const nl = -2 - nw / 2
     ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(nl + 4, -40, nw, 88)
     ctx.fillStyle = '#f2df7a'; ctx.fillRect(nl, -44, nw, 88)
     ctx.fillStyle = 'rgba(0,0,0,.08)'; ctx.fillRect(nl, -44, nw, 14)
-    ctx.fillStyle = '#20202a'; ctx.font = '20px "Yusei Magic",sans-serif'; ctx.fillText(a, -2, -6)
-    ctx.font = '15px "Yusei Magic",sans-serif'; b.split('\n').forEach((l, i) => ctx.fillText(l, -2, 18 + i * 17))
+    ctx.fillStyle = '#20202a'; ctx.font = '20px "Yusei Magic","Gaegu",sans-serif'; ctx.fillText(a, -2, -6)
+    ctx.font = '15px "Yusei Magic","Gaegu",sans-serif'; b.split('\n').forEach((l, i) => ctx.fillText(l, -2, 18 + i * 17))
     ctx.restore()
   }
   // 灰皿の台（はじく練習の換気扇の代わり）
@@ -792,7 +805,7 @@ function drawHud(t) {
   const B = r.boss
   if (B && B.say) {
     const s = T().say[B.say]; if (s) {
-      ctx.font = '22px "Yusei Magic",sans-serif'; const w = ctx.measureText(s).width + 30, x = clamp(ARENA.headX - cam - 150 - w / 2, 10, W - w - 10), y = 40
+      ctx.font = '22px "Yusei Magic","Gaegu",sans-serif'; const w = ctx.measureText(s).width + 30, x = clamp(ARENA.headX - cam - 150 - w / 2, 10, W - w - 10), y = 40
       ctx.fillStyle = '#f4ecd9'; ctx.strokeStyle = '#1b1b22'; ctx.lineWidth = 3
       roundRect(x, y, w, 40, 14); ctx.fill(); ctx.stroke()
       ctx.beginPath(); ctx.moveTo(x + w - 30, y + 40); ctx.lineTo(x + w + 6, y + 64); ctx.lineTo(x + w - 52, y + 40); ctx.closePath(); ctx.fill(); ctx.stroke()

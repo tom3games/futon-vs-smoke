@@ -3,7 +3,7 @@ html{height:100%}
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden],.hidden{display:none!important}
 html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--bg)}
-body{background:var(--bg);color:var(--cream);font-family:"Yusei Magic","Hiragino Maru Gothic ProN",sans-serif;height:100%;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body{background:var(--bg);color:var(--cream);font-family:"Yusei Magic","Gaegu","Hiragino Maru Gothic ProN",sans-serif;height:100%;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button,canvas,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #app{position:relative;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
@@ -94,3 +94,5 @@ body:has(#diary:not(.hidden)) .acts,body:has(#diary:not(.hidden)) #rotHint{visib
 
 /* 縦持ちの背の低い画面: スタート画面の広告（横丁が足す）の場所のため、あらすじと操作の説明を畳む */
 @media (max-height:720px) and (max-aspect-ratio:1/1){#story,#keys{display:none}#tmStartAd{margin-top:26px!important;margin-bottom:12px!important}}
+/* 韓国語: 日本語のフォントにハングルが無いので、Yusei Magic の後ろに Gaegu を足した（2026-12-02） */
+:lang(ko) body{word-break:keep-all}
